@@ -93,42 +93,15 @@ func RetryerContext(ctx context.Context, fetcher FetcherFunction, variables inte
 	}
 	response.Body.Close()
 
-	var graphqlResp GraphQLResponse
-	if err := json.Unmarshal(body, &graphqlResp); err == nil {
-		if len(graphqlResp.Errors) > 0 {
-			errorType := graphqlResp.Errors[0].Type
-			errorMsg := graphqlResp.Errors[0].Message
-			isRateLimited := errorType == "RATE_LIMITED" || regexp.MustCompile(`(?i)rate limit`).MatchString(errorMsg)
-			isNotFound := strings.Contains(strings.ToLower(errorMsg), "could not resolve to a user")
-
-			if isNotFound {
-				// User not found, don't retry
-				return nil, NewCustomError("User not found", ErrorTypeNotFound)
-			}
-
-			if isRateLimited {
-				// Retry with next token
-				if err := waitForRetry(ctx, delay); err != nil {
-					return nil, err
-				}
-				return RetryerContext(ctx, fetcher, variables, retries+1, maxRetries, delay)
-			}
-		}
+	rateLimited, userNotFound := graphQLRetryState(body)
+	if userNotFound {
+		return nil, NewCustomError("User not found", ErrorTypeNotFound)
 	}
-
-	// Check for bad credentials or account suspended in REST API errors
-	if response.StatusCode == 401 || response.StatusCode == 403 {
-		bodyStr := string(body)
-		isBadCredential := strings.Contains(bodyStr, "Bad credentials")
-		isAccountSuspended := strings.Contains(bodyStr, "Sorry. Your account was suspended.")
-
-		if isBadCredential || isAccountSuspended {
-			// Retry with next token
-			if err := waitForRetry(ctx, delay); err != nil {
-				return nil, err
-			}
-			return RetryerContext(ctx, fetcher, variables, retries+1, maxRetries, delay)
+	if rateLimited || shouldRotateRESTToken(response.StatusCode, body) {
+		if err := waitForRetry(ctx, delay); err != nil {
+			return nil, err
 		}
+		return RetryerContext(ctx, fetcher, variables, retries+1, maxRetries, delay)
 	}
 
 	// Check for 404 (user not found)
@@ -139,6 +112,26 @@ func RetryerContext(ctx context.Context, fetcher FetcherFunction, variables inte
 	// Create a new response reader for the body
 	response.Body = io.NopCloser(strings.NewReader(string(body)))
 	return response, nil
+}
+
+var rateLimitMessage = regexp.MustCompile(`(?i)rate limit`)
+
+func graphQLRetryState(body []byte) (rateLimited, userNotFound bool) {
+	var response GraphQLResponse
+	if err := json.Unmarshal(body, &response); err != nil || len(response.Errors) == 0 {
+		return false, false
+	}
+	first := response.Errors[0]
+	return first.Type == "RATE_LIMITED" || rateLimitMessage.MatchString(first.Message),
+		strings.Contains(strings.ToLower(first.Message), "could not resolve to a user")
+}
+
+func shouldRotateRESTToken(status int, body []byte) bool {
+	if status != 401 && status != 403 {
+		return false
+	}
+	message := string(body)
+	return strings.Contains(message, "Bad credentials") || strings.Contains(message, "Sorry. Your account was suspended.")
 }
 
 func waitForRetry(ctx context.Context, delay time.Duration) error {

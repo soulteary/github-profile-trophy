@@ -208,3 +208,23 @@ func TestUserInfoPreservesRepositoryServiceFailure(t *testing.T) {
 		t.Fatalf("service failure misclassified as missing user: %v", err)
 	}
 }
+
+func TestCollectUserInfoPreservesActivityWhenOptionalFetchFails(t *testing.T) {
+	var activity GitHubUserActivity
+	activity.ContributionsCollection.TotalCommitContributions = 42
+	var repository GitHubUserRepository
+	repository.Repositories.TotalCount = 3
+	results := make(chan userInfoResult, 4)
+	results <- userInfoResult{which: "issue", err: errors.New("optional issue fetch failed")}
+	results <- userInfoResult{which: "repository", repository: repository}
+	results <- userInfoResult{which: "activity", activity: activity}
+	results <- userInfoResult{which: "pullRequest"}
+
+	info, err := collectUserInfoResults(context.Background(), results)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.TotalCommits != 42 || info.TotalRepositories != 3 || info.TotalIssues != 0 {
+		t.Fatalf("unexpected aggregate: %+v", info)
+	}
+}

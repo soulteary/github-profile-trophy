@@ -405,53 +405,57 @@ func (c *GitHubClient) RequestUserInfoContext(ctx context.Context, username stri
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	type result struct {
-		activity    *GitHubUserActivity
-		issue       *GitHubUserIssue
-		pullRequest *GitHubUserPullRequest
-		repository  *GitHubUserRepository
-		err         error
-		which       string // "activity", "issue", "pullRequest", "repository"
-	}
-
-	results := make(chan result, 4)
+	results := make(chan userInfoResult, 4)
 
 	go func() {
 		activity, err := c.RequestUserActivityContext(ctx, username)
 		if err != nil {
-			results <- result{err: err, which: "activity"}
+			results <- userInfoResult{err: err, which: "activity"}
 			return
 		}
-		results <- result{activity: &activity, which: "activity"}
+		results <- userInfoResult{activity: activity, which: "activity"}
 	}()
 
 	go func() {
 		issue, err := c.RequestUserIssueContext(ctx, username)
 		if err != nil {
-			results <- result{err: err, which: "issue"}
+			results <- userInfoResult{err: err, which: "issue"}
 			return
 		}
-		results <- result{issue: &issue, which: "issue"}
+		results <- userInfoResult{issue: issue, which: "issue"}
 	}()
 
 	go func() {
 		pullRequest, err := c.RequestUserPullRequestContext(ctx, username)
 		if err != nil {
-			results <- result{err: err, which: "pullRequest"}
+			results <- userInfoResult{err: err, which: "pullRequest"}
 			return
 		}
-		results <- result{pullRequest: &pullRequest, which: "pullRequest"}
+		results <- userInfoResult{pullRequest: pullRequest, which: "pullRequest"}
 	}()
 
 	go func() {
 		repository, err := c.RequestUserRepositoryContext(ctx, username)
 		if err != nil {
-			results <- result{err: err, which: "repository"}
+			results <- userInfoResult{err: err, which: "repository"}
 			return
 		}
-		results <- result{repository: &repository, which: "repository"}
+		results <- userInfoResult{repository: repository, which: "repository"}
 	}()
 
+	return collectUserInfoResults(ctx, results)
+}
+
+type userInfoResult struct {
+	activity    GitHubUserActivity
+	issue       GitHubUserIssue
+	pullRequest GitHubUserPullRequest
+	repository  GitHubUserRepository
+	err         error
+	which       string // "activity", "issue", "pullRequest", "repository"
+}
+
+func collectUserInfoResults(ctx context.Context, results <-chan userInfoResult) (UserInfo, error) {
 	var activity GitHubUserActivity
 	var issue GitHubUserIssue
 	var pullRequest GitHubUserPullRequest
@@ -473,22 +477,14 @@ func (c *GitHubClient) RequestUserInfoContext(ctx context.Context, username stri
 		}
 		switch res.which {
 		case "activity":
-			if res.activity != nil {
-				activity = *res.activity
-				hasActivity = true
-			}
+			activity = res.activity
+			hasActivity = true
 		case "issue":
-			if res.issue != nil {
-				issue = *res.issue
-			}
+			issue = res.issue
 		case "pullRequest":
-			if res.pullRequest != nil {
-				pullRequest = *res.pullRequest
-			}
+			pullRequest = res.pullRequest
 		case "repository":
-			if res.repository != nil {
-				repository = *res.repository
-			}
+			repository = res.repository
 		}
 	}
 
@@ -497,11 +493,6 @@ func (c *GitHubClient) RequestUserInfoContext(ctx context.Context, username stri
 	}
 	if repositoryErr != nil {
 		return UserInfo{}, repositoryErr
-	}
-
-	// If we got an error and no essential data (activity is required), return the error
-	if firstErr != nil && !hasActivity {
-		return UserInfo{}, firstErr
 	}
 
 	// Activity is required, if we don't have it, return error

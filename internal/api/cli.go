@@ -28,6 +28,24 @@ func getParam(params map[string]string, key, defaultValue string) string {
 	return defaultValue
 }
 
+func getNumberParam(params map[string]string, key string, fallback int) int {
+	raw := getParam(params, key, "")
+	if raw == "" {
+		return fallback
+	}
+	queryParams := common.NewParams(key + "=" + raw)
+	return queryParams.GetNumberValue(key, fallback)
+}
+
+func getBooleanParam(params map[string]string, key string, fallback bool) bool {
+	if raw := getParam(params, key, ""); raw != "" {
+		if parsed := common.ParseBoolean(raw); parsed != nil {
+			return *parsed
+		}
+	}
+	return fallback
+}
+
 // GenerateTrophyCard generates trophy card from parameters
 func GenerateTrophyCard(params map[string]string, outputPath string) error {
 	username := getParam(params, "username", "")
@@ -39,48 +57,12 @@ func GenerateTrophyCard(params map[string]string, outputPath string) error {
 	themeParam := getParam(params, "theme", "default")
 	theme := themes.GetTheme(themeParam)
 
-	// Get other parameters
-	rowStr := getParam(params, "row", "")
-	row := common.DefaultMaxRow
-	if rowStr != "" {
-		queryParams := common.NewParams("row=" + rowStr)
-		row = queryParams.GetNumberValue("row", common.DefaultMaxRow)
-	}
-
-	columnStr := getParam(params, "column", "")
-	column := common.DefaultMaxColumn
-	if columnStr != "" {
-		queryParams := common.NewParams("column=" + columnStr)
-		column = queryParams.GetNumberValue("column", common.DefaultMaxColumn)
-	}
-
-	marginWStr := getParam(params, "margin-w", "")
-	marginWidth := common.DefaultMarginW
-	if marginWStr != "" {
-		queryParams := common.NewParams("margin-w=" + marginWStr)
-		marginWidth = queryParams.GetNumberValue("margin-w", common.DefaultMarginW)
-	}
-
-	marginHStr := getParam(params, "margin-h", "")
-	marginHeight := common.DefaultMarginH
-	if marginHStr != "" {
-		queryParams := common.NewParams("margin-h=" + marginHStr)
-		marginHeight = queryParams.GetNumberValue("margin-h", common.DefaultMarginH)
-	}
-
-	noBackground := common.DefaultNoBackground
-	if noBgStr := getParam(params, "no-bg", ""); noBgStr != "" {
-		if parsed := common.ParseBoolean(noBgStr); parsed != nil {
-			noBackground = *parsed
-		}
-	}
-
-	noFrame := common.DefaultNoFrame
-	if noFrameStr := getParam(params, "no-frame", ""); noFrameStr != "" {
-		if parsed := common.ParseBoolean(noFrameStr); parsed != nil {
-			noFrame = *parsed
-		}
-	}
+	row := getNumberParam(params, "row", common.DefaultMaxRow)
+	column := getNumberParam(params, "column", common.DefaultMaxColumn)
+	marginWidth := getNumberParam(params, "margin-w", common.DefaultMarginW)
+	marginHeight := getNumberParam(params, "margin-h", common.DefaultMarginH)
+	noBackground := getBooleanParam(params, "no-bg", common.DefaultNoBackground)
+	noFrame := getBooleanParam(params, "no-frame", common.DefaultNoFrame)
 
 	// Parse title and rank parameters
 	titleStr := getParam(params, "title", "")

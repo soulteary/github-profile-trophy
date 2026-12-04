@@ -1,11 +1,11 @@
 # Go Report Card
 
-**Grade: A+** (97.5%)
+**Grade: A+** (98.1%)
 
 | Metric | Value |
 | ------ | ----- |
 | Files | 19 |
-| Issues | 6 |
+| Issues | 5 |
 
 ## Checks
 
@@ -13,7 +13,7 @@
 | ----- | ----- |
 | gofmt | 100% |
 | go_vet | 100% |
-| gocyclo | 78% |
+| gocyclo | 84% |
 | ineffassign | 100% |
 | license | 100% |
 | misspell | 89% |
@@ -26,13 +26,16 @@
   - Line 400: cyclomatic complexity 24 for function (*GitHubClient).RequestUserInfoContext
 - `cmd/server/main.go`
   - Line 61: cyclomatic complexity 23 for function runCLI
-- `internal/common/retryer.go`
-  - Line 53: cyclomatic complexity 22 for function RetryerContext
 - `internal/api/cli.go`
   - Line 32: cyclomatic complexity 19 for function GenerateTrophyCard
 
 ### misspell
 
+- `README.de.md`
+  - Line 16: "Konfiguration" is a misspelling of "Configuration"
+  - Line 60: "Konfiguration" is a misspelling of "Configuration"
+  - Line 134: "Konfiguration" is a misspelling of "Configuration"
+  - Line 225: "Konfiguration" is a misspelling of "Configuration"
 - `README.it.md`
   - Line 18: "compatibile" is a misspelling of "compatible"
   - Line 25: "compatibile" is a misspelling of "compatible"
@@ -44,11 +47,6 @@
   - Line 219: "configurare" is a misspelling of "configure"
   - Line 353: "compatibile" is a misspelling of "compatible"
   - Line 437: "concesso" is a misspelling of "concession"
-- `README.de.md`
-  - Line 16: "Konfiguration" is a misspelling of "Configuration"
-  - Line 60: "Konfiguration" is a misspelling of "Configuration"
-  - Line 134: "Konfiguration" is a misspelling of "Configuration"
-  - Line 225: "Konfiguration" is a misspelling of "Configuration"
 
 ---
 

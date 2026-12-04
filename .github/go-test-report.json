@@ -8,8 +8,8 @@
   },
   "coverage": {
     "covered_statements": 188,
-    "total_statements": 880,
-    "percentage": 21.36,
+    "total_statements": 875,
+    "percentage": 21.49,
     "threshold": 0
   },
   "packages": [
@@ -39,7 +39,7 @@
       "status": "pass",
       "tests": 1,
       "failed": 0,
-      "coverage": 7.55
+      "coverage": 7.73
     },
     {
       "name": "internal/fetchers",

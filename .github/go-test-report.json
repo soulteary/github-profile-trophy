@@ -1,24 +1,24 @@
 {
   "schema_version": "1.0",
   "tests": {
-    "total": 8,
-    "passed": 8,
+    "total": 9,
+    "passed": 9,
     "failed": 0,
     "skipped": 0
   },
   "coverage": {
-    "covered_statements": 188,
-    "total_statements": 875,
-    "percentage": 21.49,
+    "covered_statements": 225,
+    "total_statements": 879,
+    "percentage": 25.6,
     "threshold": 0
   },
   "packages": [
     {
       "name": "cmd/server",
-      "status": "no_tests",
-      "tests": 0,
+      "status": "pass",
+      "tests": 1,
       "failed": 0,
-      "coverage": 0
+      "coverage": 53.62
     },
     {
       "name": "internal/api",

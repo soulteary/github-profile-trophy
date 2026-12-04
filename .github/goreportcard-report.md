@@ -1,11 +1,11 @@
 # Go Report Card
 
-**Grade: A+** (98.8%)
+**Grade: A+** (100.0%)
 
 | Metric | Value |
 | ------ | ----- |
-| Files | 20 |
-| Issues | 4 |
+| Files | 21 |
+| Issues | 2 |
 
 ## Checks
 
@@ -13,19 +13,12 @@
 | ----- | ----- |
 | gofmt | 100% |
 | go_vet | 100% |
-| gocyclo | 90% |
+| gocyclo | 100% |
 | ineffassign | 100% |
 | license | 100% |
 | misspell | 90% |
 
 ## Issues
-
-### gocyclo
-
-- `internal/fetchers/github.go`
-  - Line 400: cyclomatic complexity 24 for function (*GitHubClient).RequestUserInfoContext
-- `internal/api/cli.go`
-  - Line 32: cyclomatic complexity 19 for function GenerateTrophyCard
 
 ### misspell
 

@@ -22,22 +22,17 @@
 
 ### gocyclo
 
-- `internal/common/retryer.go`
-  - Line 53: cyclomatic complexity 22 for function RetryerContext
-- `internal/api/cli.go`
-  - Line 32: cyclomatic complexity 19 for function GenerateTrophyCard
 - `internal/fetchers/github.go`
   - Line 400: cyclomatic complexity 24 for function (*GitHubClient).RequestUserInfoContext
 - `cmd/server/main.go`
   - Line 61: cyclomatic complexity 23 for function runCLI
+- `internal/common/retryer.go`
+  - Line 53: cyclomatic complexity 22 for function RetryerContext
+- `internal/api/cli.go`
+  - Line 32: cyclomatic complexity 19 for function GenerateTrophyCard
 
 ### misspell
 
-- `README.de.md`
-  - Line 16: "Konfiguration" is a misspelling of "Configuration"
-  - Line 60: "Konfiguration" is a misspelling of "Configuration"
-  - Line 134: "Konfiguration" is a misspelling of "Configuration"
-  - Line 225: "Konfiguration" is a misspelling of "Configuration"
 - `README.it.md`
   - Line 18: "compatibile" is a misspelling of "compatible"
   - Line 25: "compatibile" is a misspelling of "compatible"
@@ -49,6 +44,11 @@
   - Line 219: "configurare" is a misspelling of "configure"
   - Line 353: "compatibile" is a misspelling of "compatible"
   - Line 437: "concesso" is a misspelling of "concession"
+- `README.de.md`
+  - Line 16: "Konfiguration" is a misspelling of "Configuration"
+  - Line 60: "Konfiguration" is a misspelling of "Configuration"
+  - Line 134: "Konfiguration" is a misspelling of "Configuration"
+  - Line 225: "Konfiguration" is a misspelling of "Configuration"
 
 ---
 

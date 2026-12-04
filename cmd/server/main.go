@@ -58,91 +58,95 @@ func main() {
 	}
 }
 
+type cliOptions struct {
+	params     map[string]string
+	outputPath string
+}
+
 func runCLI() error {
-	var outputPath string
-	var params map[string]string
-
-	// Check for help flag
-	if len(os.Args) > 1 && (os.Args[1] == "-h" || os.Args[1] == "--help" || os.Args[1] == "help") {
-		printUsage()
-		return nil
-	}
-
-	// Check if first argument is a URL
-	if len(os.Args) > 1 && (strings.HasPrefix(os.Args[1], "/") || strings.HasPrefix(os.Args[1], "?")) {
-		// URL format
-		urlStr := os.Args[1]
-		// If it starts with "?", prepend "/" to make it a valid path
-		if strings.HasPrefix(urlStr, "?") {
-			urlStr = "/" + urlStr
-		}
-		parsedURL, err := url.Parse(urlStr)
-		if err != nil {
-			return fmt.Errorf("invalid URL: %v", err)
-		}
-
-		// Parse query parameters
-		params = make(map[string]string)
-		for key, values := range parsedURL.Query() {
-			if len(values) > 0 {
-				params[key] = values[0]
-			}
-		}
-
-		// Check for --output flag in remaining args
-		flagSet := flag.NewFlagSet("", flag.ContinueOnError)
-		flagSet.StringVar(&outputPath, "output", "", "Output file path (default: stdout)")
-		if len(os.Args) > 2 {
-			flagSet.Parse(os.Args[2:])
-		}
-	} else {
-		// Flag format - parse all arguments manually for flexibility
-		args := os.Args[1:]
-		params = make(map[string]string)
-
-		// Parse arguments
-		for i := 0; i < len(args); i++ {
-			arg := args[i]
-			if strings.HasPrefix(arg, "--") {
-				if strings.Contains(arg, "=") {
-					// --key=value format
-					parts := strings.SplitN(arg[2:], "=", 2)
-					if len(parts) == 2 {
-						key := parts[0]
-						value := parts[1]
-						if key == "output" {
-							outputPath = value
-						} else {
-							params[key] = value
-						}
-					}
-				} else {
-					// --key value format
-					key := arg[2:]
-					if key == "output" {
-						if i+1 < len(args) {
-							outputPath = args[i+1]
-							i++
-						}
-					} else {
-						if i+1 < len(args) && !strings.HasPrefix(args[i+1], "--") {
-							params[key] = args[i+1]
-							i++
-						} else {
-							// Boolean flag without value
-							params[key] = "true"
-						}
-					}
-				}
-			} else if !strings.HasPrefix(arg, "-") {
-				// Positional argument - treat as error or ignore
-				return fmt.Errorf("unexpected positional argument: %s (use --key=value format or URL format)", arg)
-			}
+	args := os.Args[1:]
+	if len(args) > 0 {
+		switch args[0] {
+		case "-h", "--help", "help":
+			printUsage()
+			return nil
 		}
 	}
-
+	options, err := parseCLIOptions(args)
+	if err != nil {
+		return err
+	}
 	// Generate trophy card
-	return api.GenerateTrophyCard(params, outputPath)
+	return api.GenerateTrophyCard(options.params, options.outputPath)
+}
+
+func parseCLIOptions(args []string) (cliOptions, error) {
+	if len(args) > 0 {
+		first := args[0]
+		if strings.HasPrefix(first, "/") || strings.HasPrefix(first, "?") {
+			return parseCLIURL(first, args[1:])
+		}
+	}
+	return parseCLIFlags(args)
+}
+
+func parseCLIURL(path string, args []string) (cliOptions, error) {
+	if strings.HasPrefix(path, "?") {
+		path = "/" + path
+	}
+	parsedURL, err := url.Parse(path)
+	if err != nil {
+		return cliOptions{}, fmt.Errorf("invalid URL: %v", err)
+	}
+	options := cliOptions{params: make(map[string]string)}
+	for key, values := range parsedURL.Query() {
+		if len(values) > 0 {
+			options.params[key] = values[0]
+		}
+	}
+
+	flagSet := flag.NewFlagSet("", flag.ContinueOnError)
+	flagSet.StringVar(&options.outputPath, "output", "", "Output file path (default: stdout)")
+	// The URL form uses the flag parser for the optional output argument.
+	_ = flagSet.Parse(args)
+	return options, nil
+}
+
+func parseCLIFlags(args []string) (cliOptions, error) {
+	options := cliOptions{params: make(map[string]string)}
+	for i := 0; i < len(args); i++ {
+		arg, ok := strings.CutPrefix(args[i], "--")
+		if !ok {
+			if strings.HasPrefix(args[i], "-") {
+				continue
+			}
+			return cliOptions{}, fmt.Errorf("unexpected positional argument: %s (use --key=value format or URL format)", args[i])
+		}
+		key, value, assigned := strings.Cut(arg, "=")
+		if !assigned {
+			value = "true"
+			switch key {
+			case "output":
+				if i+1 >= len(args) {
+					continue
+				}
+				i++
+				value = args[i]
+			default:
+				if i+1 < len(args) && !strings.HasPrefix(args[i+1], "--") {
+					i++
+					value = args[i]
+				}
+			}
+		}
+		switch key {
+		case "output":
+			options.outputPath = value
+		default:
+			options.params[key] = value
+		}
+	}
+	return options, nil
 }
 
 func printUsage() {

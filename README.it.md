@@ -164,7 +164,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .github/assets/trophy.svg
-          git commit -m "Update trophy card" || exit 0
+          staged_files=$(git diff --cached --name-only)
+          if [ -z "$staged_files" ]; then
+            exit 0
+          fi
+          git commit -m "Update trophy card"
           git push
 ```
 

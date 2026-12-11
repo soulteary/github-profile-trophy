@@ -26,7 +26,7 @@
   - Line 16: "Konfiguration" is a misspelling of "Configuration"
   - Line 60: "Konfiguration" is a misspelling of "Configuration"
   - Line 134: "Konfiguration" is a misspelling of "Configuration"
-  - Line 225: "Konfiguration" is a misspelling of "Configuration"
+  - Line 229: "Konfiguration" is a misspelling of "Configuration"
 - `README.it.md`
   - Line 18: "compatibile" is a misspelling of "compatible"
   - Line 25: "compatibile" is a misspelling of "compatible"
@@ -35,9 +35,9 @@
   - Line 60: "dedicato" is a misspelling of "dedication"
   - Line 60: "limitato" is a misspelling of "limitation"
   - Line 134: "dedicato" is a misspelling of "dedication"
-  - Line 219: "configurare" is a misspelling of "configure"
-  - Line 353: "compatibile" is a misspelling of "compatible"
-  - Line 437: "concesso" is a misspelling of "concession"
+  - Line 223: "configurare" is a misspelling of "configure"
+  - Line 357: "compatibile" is a misspelling of "compatible"
+  - Line 441: "concesso" is a misspelling of "concession"
 
 ---
 

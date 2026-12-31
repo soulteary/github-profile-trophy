@@ -11,7 +11,38 @@ on:
       - '.github/workflows/generate-trophies.yml'
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      configured: ${{ steps.profile.outputs.configured }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Render a trophy with local fixture data
+        run: go test -count=1 -run '^TestGenerateTrophyCardUsesCachedUserInfo$' ./internal/api
+      - name: Check live profile configuration
+        id: profile
+        env:
+          HAS_PROFILE_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN != '' }}
+        run: |
+          echo "configured=$HAS_PROFILE_TOKEN" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_PROFILE_TOKEN" != "true" ]; then
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              echo "::error::Configure PROFILE_STATS_TOKEN before requesting live trophy examples."
+              exit 1
+            fi
+            echo "::notice::Offline SVG rendering passed. Live examples require PROFILE_STATS_TOKEN."
+          fi
+
   generate:
+    needs: validate
+    if: needs.validate.outputs.configured == 'true'
     runs-on: ubuntu-latest
     
     permissions:
@@ -20,15 +51,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Check statistics token configuration
-        env:
-          PROFILE_STATS_TOKEN: ${{ secrets.PROFILE_STATS_TOKEN }}
-        run: |
-          if [ -z "$PROFILE_STATS_TOKEN" ]; then
-            echo "::error::Configure the PROFILE_STATS_TOKEN repository Actions secret as documented in README.md before generating trophy examples."
-            exit 1
-          fi
 
       - name: Generate basic trophy
         uses: soulteary/github-profile-trophy-action@5b7f3b20fe0a16faedcb68e37bb7bd248e84cba1 # v1.3.1

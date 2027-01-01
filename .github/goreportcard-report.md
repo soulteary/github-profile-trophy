@@ -4,7 +4,7 @@
 
 | Metric | Value |
 | ------ | ----- |
-| Files | 21 |
+| Files | 23 |
 | Issues | 2 |
 
 ## Checks
@@ -16,7 +16,7 @@
 | gocyclo | 100% |
 | ineffassign | 100% |
 | license | 100% |
-| misspell | 90% |
+| misspell | 91% |
 
 ## Issues
 

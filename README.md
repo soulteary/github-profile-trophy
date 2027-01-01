@@ -415,7 +415,7 @@ Ranks are: `SECRET`, `SSS`, `SS`, `S`, `AAA`, `AA`, `A`, `B`, `C`, `UNKNOWN`
 **Production Ready!** All core features are complete and tested.
 
 - ✅ Project base structure
-- ✅ HTTP server (Gin framework)
+- ✅ HTTP server (`net/http`)
 - ✅ GitHub API integration (GraphQL)
 - ✅ Retry mechanism and multi-token support
 - ✅ Cache handling (memory + Redis)

@@ -417,7 +417,7 @@ I ranghi sono: `SECRET`, `SSS`, `SS`, `S`, `AAA`, `AA`, `A`, `B`, `C`, `UNKNOWN`
 **Pronto per la Produzione!** Tutte le funzionalità principali sono completate e testate.
 
 - ✅ Struttura base del progetto
-- ✅ Server HTTP (Framework Gin)
+- ✅ Server HTTP (`net/http`)
 - ✅ Integrazione GitHub API (GraphQL)
 - ✅ Meccanismo di retry e supporto multi-token
 - ✅ Gestione cache (memoria + Redis)

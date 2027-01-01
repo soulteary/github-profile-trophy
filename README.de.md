@@ -417,7 +417,7 @@ Ränge sind: `SECRET`, `SSS`, `SS`, `S`, `AAA`, `AA`, `A`, `B`, `C`, `UNKNOWN`
 **Produktionsbereit!** Alle Kernfunktionen sind abgeschlossen und getestet.
 
 - ✅ Projekt-Basisstruktur
-- ✅ HTTP-Server (Gin-Framework)
+- ✅ HTTP-Server (`net/http`)
 - ✅ GitHub API-Integration (GraphQL)
 - ✅ Wiederholungsmechanismus und Multi-Token-Unterstützung
 - ✅ Cache-Verwaltung (Speicher + Redis)

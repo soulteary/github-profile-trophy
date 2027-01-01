@@ -415,7 +415,7 @@ NODE_ENV=production
 **生产就绪！** 所有核心功能已完成并经过测试。
 
 - ✅ 项目基础结构
-- ✅ HTTP 服务器 (Gin 框架)
+- ✅ HTTP 服务器 (`net/http`)
 - ✅ GitHub API 集成 (GraphQL)
 - ✅ 重试机制和多 token 支持
 - ✅ 缓存处理（内存 + Redis）

@@ -417,7 +417,7 @@ NODE_ENV=production
 **프로덕션 준비 완료!** 모든 핵심 기능이 완료되고 테스트되었습니다.
 
 - ✅ 프로젝트 기본 구조
-- ✅ HTTP 서버 (Gin 프레임워크)
+- ✅ HTTP 서버 (`net/http`)
 - ✅ GitHub API 통합 (GraphQL)
 - ✅ 재시도 메커니즘 및 다중 토큰 지원
 - ✅ 캐시 처리 (메모리 + Redis)

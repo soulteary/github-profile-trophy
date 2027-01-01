@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"io"
 	"log"
 	"net/http"
 
-	"github.com/gin-gonic/gin"
 	"github.com/soulteary/github-profile-trophy/internal/cards"
 	"github.com/soulteary/github-profile-trophy/internal/common"
 	"github.com/soulteary/github-profile-trophy/internal/fetchers"
@@ -15,22 +15,22 @@ import (
 )
 
 // TrophyHandler handles trophy card requests
-func TrophyHandler(c *gin.Context) {
+func TrophyHandler(w http.ResponseWriter, req *http.Request) {
 	// Recover from panics
 	defer func() {
 		if r := recover(); r != nil {
 			log.Printf("Panic in TrophyHandler: %v", r)
-			renderErrorPage(c, http.StatusInternalServerError, fmt.Sprintf("Internal server error: %v", r))
+			renderErrorPage(w, req, http.StatusInternalServerError, fmt.Sprintf("Internal server error: %v", r))
 		}
 	}()
 
 	// Parse query parameters
-	query := c.Request.URL.RawQuery
+	query := req.URL.RawQuery
 	params := common.NewParams(query)
 
 	username := params.GetStringValue("username", "")
 	if username == "" {
-		renderErrorPage(c, http.StatusBadRequest, "username is a required query parameter")
+		renderErrorPage(w, req, http.StatusBadRequest, "username is a required query parameter")
 		return
 	}
 
@@ -62,16 +62,16 @@ func TrophyHandler(c *gin.Context) {
 	if userInfo == nil {
 		// Fetch from GitHub API
 		client := fetchers.NewGitHubClient()
-		info, err := client.RequestUserInfoContext(c.Request.Context(), username)
+		info, err := client.RequestUserInfoContext(req.Context(), username)
 		if err != nil {
 			log.Printf("Error fetching user info for %s: %v", username, err)
 			if customErr, ok := err.(*common.CustomError); ok {
 				if customErr.Type == common.ErrorTypeNotFound {
-					renderErrorPage(c, http.StatusNotFound, fmt.Sprintf("User '%s' not found", html.EscapeString(username)))
+					renderErrorPage(w, req, http.StatusNotFound, fmt.Sprintf("User '%s' not found", html.EscapeString(username)))
 					return
 				}
 			}
-			renderErrorPage(c, http.StatusInternalServerError, fmt.Sprintf("Failed to fetch user data: %v", err))
+			renderErrorPage(w, req, http.StatusInternalServerError, fmt.Sprintf("Failed to fetch user data: %v", err))
 			return
 		}
 		userInfo = &info
@@ -100,7 +100,7 @@ func TrophyHandler(c *gin.Context) {
 	svg := card.Render(*userInfo, theme)
 	if svg == "" {
 		log.Printf("Error: Empty SVG generated for user %s", username)
-		renderErrorPage(c, http.StatusInternalServerError, "Failed to generate trophy card")
+		renderErrorPage(w, req, http.StatusInternalServerError, "Failed to generate trophy card")
 		return
 	}
 
@@ -108,14 +108,15 @@ func TrophyHandler(c *gin.Context) {
 	cacheControl := fmt.Sprintf("public, max-age=%d, s-maxage=%d, stale-while-revalidate=%d",
 		common.CacheMaxAge, common.CDNCacheMaxAge, common.StaleWhileRevalidate)
 
-	c.Header("Content-Type", "image/svg+xml")
-	c.Header("Cache-Control", cacheControl)
-	c.String(http.StatusOK, svg)
+	w.Header().Set("Content-Type", "image/svg+xml")
+	w.Header().Set("Cache-Control", cacheControl)
+	w.WriteHeader(http.StatusOK)
+	io.WriteString(w, svg)
 }
 
 // renderErrorPage renders an error page
-func renderErrorPage(c *gin.Context, statusCode int, message string) {
-	baseURL := c.Request.URL.Scheme + "://" + c.Request.Host + c.Request.URL.Path
+func renderErrorPage(w http.ResponseWriter, req *http.Request, statusCode int, message string) {
+	baseURL := req.URL.Scheme + "://" + req.Host + req.URL.Path
 	messageEscaped := html.EscapeString(message)
 	baseURLEscaped := html.EscapeString(baseURL)
 
@@ -176,6 +177,7 @@ func renderErrorPage(c *gin.Context, statusCode int, message string) {
 </body>
 </html>`, messageEscaped, baseURLEscaped, baseURLEscaped)
 
-	c.Header("Content-Type", "text/html")
-	c.String(statusCode, html)
+	w.Header().Set("Content-Type", "text/html")
+	w.WriteHeader(statusCode)
+	io.WriteString(w, html)
 }
